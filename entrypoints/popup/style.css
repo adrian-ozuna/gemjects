@@ -1,0 +1,250 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --fg: #1f1f1f;
+  --muted: #5f6368;
+  --hover: rgba(31, 31, 31, 0.08);
+  --border: #dadce0;
+  --accent: #0b57d0;
+  --on-accent: #fff;
+  --danger: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1f20;
+    --fg: #e3e3e3;
+    --muted: #9aa0a6;
+    --hover: rgba(227, 227, 227, 0.1);
+    --border: #444746;
+    --accent: #a8c7fa;
+    --on-accent: #062e6f;
+    --danger: #f2b8b5;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  /* `auto` centres the page when it's opened in a tab (import). */
+  margin: 0 auto;
+  width: 340px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.4 system-ui, sans-serif;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+}
+.logo {
+  flex: none;
+  margin-right: 4px;
+}
+h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty,
+.hint {
+  margin: 0;
+  color: var(--muted);
+}
+.empty {
+  padding: 16px 8px;
+  text-align: center;
+}
+.hint {
+  font-size: 12px;
+  text-align: center;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: 20px;
+}
+.row.hoverable {
+  padding: 0;
+}
+.row.hoverable:hover,
+.row.hoverable:focus-within {
+  background: var(--hover);
+}
+.row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row svg {
+  flex: none;
+}
+.hidden-project .row-main {
+  color: var(--muted);
+}
+.badge {
+  flex: none;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+/* Options appear on hover; kept in the layout so keyboard users can tab to them. */
+.row-actions {
+  display: flex;
+  padding-right: 4px;
+  opacity: 0;
+}
+.row:hover .row-actions,
+.row:focus-within .row-actions {
+  opacity: 1;
+}
+
+button.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+button.icon:hover {
+  background: var(--hover);
+}
+button.text {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.text:hover {
+  background: var(--hover);
+}
+button.text.danger {
+  color: var(--danger);
+}
+button.text:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.text:disabled:hover {
+  background: none;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.footer button.text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.footer svg {
+  width: 18px;
+  height: 18px;
+}
+
+.message {
+  margin: 0;
+  text-align: center;
+}
+.message.error {
+  color: var(--danger);
+}
+button.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button.primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+.name-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.name-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.name-input.invalid {
+  border-color: var(--danger);
+}
+.name-input.invalid:focus-visible {
+  outline-color: var(--danger);
+}

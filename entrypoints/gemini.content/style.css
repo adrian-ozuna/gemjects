@@ -1,0 +1,390 @@
+/*
+ * Styles for what Gemjects injects into gemini.google.com. Colors come from
+ * Gemini's own theme variables (with fallbacks) so light and dark both work.
+ */
+.gemjects-root {
+  --gj-fg: var(--gem-sys-color--on-surface, #e3e3e3);
+  --gj-muted: var(--gem-sys-color--on-surface-variant, #c4c7c5);
+  --gj-bg: var(--gem-sys-color--surface, #131314);
+  --gj-card: var(--gem-sys-color--surface-container, #1e1f20);
+  --gj-hover: color-mix(in srgb, var(--gj-fg) 9%, transparent);
+  color: var(--gj-fg);
+  font-family: 'Google Sans Flex', 'Google Sans', 'Helvetica Neue', sans-serif;
+}
+.gemjects-root button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.gemjects-root :focus-visible {
+  outline: 2px solid var(--gem-sys-color--primary, #a8c7fa);
+  outline-offset: -2px;
+}
+
+/* ---------- Sidebar section ----------
+ * The section is a clone of Gemini's Notebooks section and inherits its
+ * styling; only the inline "new project" field is ours. */
+.gemjects-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.gemjects-input-invalid,
+.gemjects-root .gemjects-input-invalid {
+  border-color: var(--gem-sys-color--error, #f2b8b5);
+  border-bottom-color: var(--gem-sys-color--error, #f2b8b5);
+}
+
+/* The "⋮" on a project row: hidden until the row is hovered or focused, or
+ * while its menu is open, like the one on Gemini's recent chats. */
+.gemjects-section .gemjects-project-row {
+  position: relative;
+}
+.gemjects-row-actions {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+.gemjects-row-actions mat-icon {
+  margin: 0 !important;
+}
+.gemjects-project-row:hover .gemjects-row-actions,
+.gemjects-project-row:focus-within .gemjects-row-actions,
+.gemjects-project-row.gemjects-actions-open .gemjects-row-actions {
+  opacity: 1;
+}
+.gemjects-row-actions:hover,
+.gemjects-actions-open .gemjects-row-actions {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.gemjects-row-actions:focus-visible {
+  outline: 2px solid var(--gem-sys-color--primary, #a8c7fa);
+  outline-offset: -2px;
+}
+/* Keep the name clear of the "⋮" while it shows. */
+.gemjects-project-row:hover .title-text,
+.gemjects-project-row:focus-within .title-text,
+.gemjects-project-row.gemjects-actions-open .title-text {
+  padding-right: 32px;
+}
+
+/* ---------- Projects page (covers the chat area) ---------- */
+.gemjects-page-host:empty {
+  display: none;
+}
+.gemjects-page-host {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+}
+.gemjects-page {
+  height: 100%;
+  overflow-y: auto;
+  background: var(--gj-bg);
+}
+.gemjects-page-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+.gemjects-page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.gemjects-page-header h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 32px;
+  font-weight: 400;
+}
+.gemjects-button {
+  height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--gj-fg);
+  color: var(--gj-bg) !important;
+  font-size: 16px;
+}
+.gemjects-icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.gemjects-icon-button:hover {
+  background: var(--gj-hover);
+}
+.gemjects-input-boxed {
+  flex: 0 1 240px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--gj-muted);
+  border-radius: 10px;
+}
+.gemjects-empty {
+  color: var(--gj-muted);
+  text-align: center;
+}
+.gemjects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gemjects-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 24px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--gj-card);
+  text-align: left;
+}
+.gemjects-card:hover {
+  background: color-mix(in srgb, var(--gj-fg) 6%, var(--gj-card));
+}
+.gemjects-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--gj-hover);
+}
+.gemjects-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.gemjects-card-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+}
+.gemjects-card-date {
+  color: var(--gj-muted);
+}
+.gemjects-search {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+}
+.gemjects-search::placeholder {
+  color: var(--gj-muted);
+}
+.gemjects-search:focus {
+  border-color: var(--gem-sys-color--primary, #a8c7fa);
+}
+.gemjects-chats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gemjects-chat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 16px;
+  border-radius: 14px;
+  background: var(--gj-card);
+}
+.gemjects-chat:hover {
+  background: color-mix(in srgb, var(--gj-fg) 6%, var(--gj-card));
+}
+.gemjects-chat a {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Chat menu: "Add to project" ----------
+ * Our items in Gemini's "⋮" menu are clones of its own; only the chevron is
+ * ours. The picker and dialogs live in a host on <body>, above Gemini's CDK
+ * overlay (z-index 1000), and mimic its menu panel. */
+.gemjects-menu-chevron {
+  flex: none;
+  margin-left: auto;
+  padding-left: 8px;
+  opacity: 0.8;
+}
+.gemjects-menu-host {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  pointer-events: none;
+}
+.gemjects-menu-host > * {
+  pointer-events: auto;
+}
+.gemjects-picker {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  max-height: min(420px, calc(100vh - 16px));
+  padding: 8px 0;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: var(--gj-card);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.28);
+  font-size: 14px;
+}
+.gemjects-picker-search {
+  flex: none;
+  margin: 0 8px 4px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--gem-sys-color--outline-variant, #444746);
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.gemjects-picker-search::placeholder {
+  color: var(--gj-muted);
+}
+.gemjects-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 16px);
+  min-height: 36px;
+  margin: 0 8px;
+  padding: 6px 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.gemjects-root .gemjects-picker-option {
+  font-size: 14px;
+}
+.gemjects-picker-new:hover,
+.gemjects-picker-option[aria-selected='true'] {
+  background: var(--gj-hover);
+}
+.gemjects-picker-divider {
+  flex: none;
+  width: calc(100% - 32px);
+  margin: 4px 16px;
+  border: 0;
+  border-top: 1px solid var(--gem-sys-color--outline-variant, #444746);
+}
+.gemjects-picker-list {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.gemjects-picker-empty {
+  margin: 4px 20px;
+  color: var(--gj-muted);
+}
+.gemjects-dialog-scrim {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--gem-sys-color--scrim, #000) 50%, transparent);
+}
+.gemjects-dialog {
+  width: min(400px, calc(100vw - 32px));
+  padding: 24px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  background: var(--gem-sys-color--surface-container-high, #282a2c);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.28);
+}
+.gemjects-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 400;
+}
+.gemjects-dialog-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+.gemjects-dialog-text {
+  margin: 12px 0 0;
+  color: var(--gj-muted);
+}
+.gemjects-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+.gemjects-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.gemjects-button-secondary {
+  background: none;
+  color: var(--gj-fg) !important;
+}
+.gemjects-button-secondary:hover {
+  background: var(--gj-hover);
+}
+.gemjects-button-danger {
+  background: var(--gem-sys-color--error, #f2b8b5);
+  color: var(--gem-sys-color--on-error, #601410) !important;
+}
+.gemjects-dialog-error {
+  margin: 8px 0 0;
+  color: var(--gem-sys-color--error, #f2b8b5);
+  font-size: 14px;
+}
+.gemjects-actions-menu {
+  width: auto;
+  min-width: 180px;
+}
