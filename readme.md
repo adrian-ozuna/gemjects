@@ -2,6 +2,8 @@
 
 Gemjects is a browser extension that introduces projects to Gemini so you can organize your chats instead of them being scattered all over the place.
 
+https://github.com/user-attachments/assets/44934406-01a6-432d-84b1-abfdf9407ce6
+
 # How to create a project
 
 You can create projects either from the gemini sidepanel (in the "Projects" section) or from the extension's popup. Asign a name to your project and start adding chats to it.
