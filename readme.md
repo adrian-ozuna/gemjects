@@ -24,10 +24,6 @@ In the "Projects" section of the gemini sidebar, hover over a project and click 
 
 In the extension popup, click on "Export" to download a `.json` file with all your projects and their chats. To bring them back (in this browser or another one), click on "Import": a tab opens where you pick the exported file. Importing only adds what you don't have yet: projects and chats are matched by their ID, and nothing you already have is changed or deleted. A chat that is already in one of your projects stays there. If an imported project has the same name as one of yours but is a different project, it is added as "Name (2)", "Name (3)" and so on.
 
-# Syncing projects to the cloud
-
-By default, projects are stored in the local storage of your browser. If you delete your local storage or switch devices you lose the projects. If you want to upload your projects to the cloud, click on the extension pop up and click on "Sign in". If you do not have an account you can create one.
-
 # Development
 
 Built with [WXT](https://wxt.dev) (Vite), React and TypeScript.
