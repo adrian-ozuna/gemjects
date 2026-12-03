@@ -13,4 +13,13 @@ export function getCurrentChatId(url: string): string | null {
   return pathname.match(/\/(?:app|gem\/[^/]+)\/([0-9a-z_-]{8,})\/?$/i)?.[1] ?? null;
 }
 
-export const chatUrl = (chatId: string) => `${GEMINI_ORIGIN}/app/${chatId}`;
+/**
+ * Link to a chat. With an email, Google opens it in that account even when
+ * another one is the default (`authuser` takes an email or a `/u/<n>` index;
+ * the index depends on sign-in order, so the email is used).
+ */
+export function chatUrl(chatId: string, accountEmail?: string | null) {
+  const url = new URL(`/app/${chatId}`, GEMINI_ORIGIN);
+  if (accountEmail) url.searchParams.set('authuser', accountEmail);
+  return url.href;
+}

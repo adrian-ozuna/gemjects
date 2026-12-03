@@ -20,11 +20,11 @@ import {
   renameProject,
   setProjectHidden,
 } from '@/lib/storage';
-import type { Project } from '@/lib/types';
+import type { Account, Project } from '@/lib/types';
 
-/** Downloads every project and its chats as a JSON file. */
-function exportProjects(projects: Project[]) {
-  const blob = new Blob([serializeBackup(projects)], { type: 'application/json' });
+/** Downloads every project and its chats, and whose they are, as a JSON file. */
+function exportProjects(projects: Project[], account: Account | null) {
+  const blob = new Blob([serializeBackup(projects, account)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -34,18 +34,24 @@ function exportProjects(projects: Project[]) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-/** Import runs in a tab: Firefox closes the popup when a file picker opens. */
-function openImport() {
-  void browser.tabs.create({ url: browser.runtime.getURL('/popup.html?import') });
+/**
+ * Import runs in a tab: Firefox closes the popup when a file picker opens.
+ * The tab isn't a Gemini one, so it's told which account to import into.
+ */
+function openImport(account: Account | null) {
+  const query = new URLSearchParams({ import: '' });
+  if (account) query.set('account', account.id);
+  void browser.tabs.create({ url: browser.runtime.getURL(`/popup.html?${query}`) });
   window.close();
 }
 
 interface Props {
   projects: Project[];
+  account: Account | null;
   onOpen: (id: string) => void;
 }
 
-export function ProjectList({ projects, onOpen }: Props) {
+export function ProjectList({ projects, account, onOpen }: Props) {
   const [creating, setCreating] = useState(false);
 
   return (
@@ -53,7 +59,17 @@ export function ProjectList({ projects, onOpen }: Props) {
       <header className="header">
         <img className="logo" src={logo} alt="" width={22} height={22} />
         <h1>Gemjects</h1>
+        {account?.email && (
+          <span className="account" title="Projects of this Google account">
+            {account.email}
+          </span>
+        )}
       </header>
+      {!account && (
+        <p className="hint">
+          Open Gemini signed in to keep these projects with your Google account.
+        </p>
+      )}
 
       {projects.length === 0 && !creating ? (
         <p className="empty">You don't have any projects yet.</p>
@@ -95,7 +111,7 @@ export function ProjectList({ projects, onOpen }: Props) {
           className="text"
           title="Download all projects and chats as a file"
           disabled={projects.length === 0}
-          onClick={() => exportProjects(projects)}
+          onClick={() => exportProjects(projects, account)}
         >
           <DownloadIcon />
           Export
@@ -103,7 +119,7 @@ export function ProjectList({ projects, onOpen }: Props) {
         <button
           className="text"
           title="Add projects and chats from an exported file"
-          onClick={openImport}
+          onClick={() => openImport(account)}
         >
           <UploadIcon />
           Import

@@ -10,7 +10,7 @@ import {
 import type { Project } from '@/lib/types';
 import { useProjects } from '@/lib/useProjects';
 import { setMenuUi } from './menuState';
-import { getCurrentChat } from './selectors';
+import { getCurrentChat, getSignedInAccount } from './selectors';
 import { closePage, openPage, usePageState } from './viewState';
 
 const formatDate = (ms: number) =>
@@ -163,7 +163,7 @@ function ProjectDetail({ project }: { project: Project }) {
         <ul className="gemjects-chats">
           {chats.map((chat) => (
             <li key={chat.id} className="gemjects-chat">
-              <a href={chatUrl(chat.id)}>{chat.title}</a>
+              <a href={chatUrl(chat.id, getSignedInAccount()?.email)}>{chat.title}</a>
               <button
                 className="gemjects-icon-button"
                 title="Remove from this project"

@@ -1,9 +1,11 @@
 import { createRoot } from 'react-dom/client';
 import { browser, defineContentScript } from '#imports';
+import { claimUnscopedProjects, GET_ACCOUNT, rememberAccount } from '@/lib/account';
 import { GET_CURRENT_CHAT } from '@/lib/gemini';
+import { setActiveAccount } from '@/lib/storage';
 import { createChatMenu } from './chatMenu';
 import { ProjectsPage } from './ProjectsPage';
-import { findMainContainer, findSidebar, getCurrentChat } from './selectors';
+import { findMainContainer, findSidebar, getCurrentChat, getSignedInAccount } from './selectors';
 import { createSidebarSection } from './sidebar';
 import { dismissPage, onPopState } from './viewState';
 import './style.css';
@@ -12,6 +14,18 @@ export default defineContentScript({
   matches: ['https://gemini.google.com/*'],
 
   main(ctx) {
+    // Projects are per Google account; pick this page's before reading any.
+    // Signed out (or if Gemini changed its page) the unscoped projects show.
+    const account = getSignedInAccount();
+    setActiveAccount(account?.id ?? null);
+    if (account) {
+      void rememberAccount(account).then(() => claimUnscopedProjects(account.id));
+      // The popup falls back to the Gemini tab used last.
+      ctx.addEventListener(document, 'visibilitychange', () => {
+        if (document.visibilityState === 'visible') void rememberAccount(account);
+      });
+    }
+
     // Both pieces are long-lived. Gemini (an Angular SPA) re-renders at will,
     // so we keep our nodes and just put them back in place when they drop out.
     const sidebar = createSidebarSection();
@@ -61,8 +75,9 @@ export default defineContentScript({
     );
 
     browser.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-      if (message?.type !== GET_CURRENT_CHAT) return;
-      sendResponse(getCurrentChat());
+      if (message?.type === GET_CURRENT_CHAT) sendResponse(getCurrentChat());
+      else if (message?.type === GET_ACCOUNT) sendResponse(getSignedInAccount());
+      else return;
       return true;
     });
 

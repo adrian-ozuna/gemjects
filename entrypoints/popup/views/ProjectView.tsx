@@ -3,7 +3,7 @@ import { browser } from '#imports';
 import { BackIcon, CloseIcon, PlusIcon } from '@/components/icons';
 import { chatUrl, GET_CURRENT_CHAT, type CurrentChatResponse } from '@/lib/gemini';
 import { addChatToProject, removeChatFromProject } from '@/lib/storage';
-import type { Project } from '@/lib/types';
+import type { Account, Project } from '@/lib/types';
 
 /** Asks the Gemini tab in front (if any) which chat it has open. */
 async function getCurrentChat(): Promise<CurrentChatResponse> {
@@ -18,10 +18,11 @@ async function getCurrentChat(): Promise<CurrentChatResponse> {
 
 interface Props {
   project: Project;
+  account: Account | null;
   onBack: () => void;
 }
 
-export function ProjectView({ project, onBack }: Props) {
+export function ProjectView({ project, account, onBack }: Props) {
   const [current, setCurrent] = useState<CurrentChatResponse | undefined>(undefined);
   useEffect(() => {
     void getCurrentChat().then(setCurrent);
@@ -48,7 +49,7 @@ export function ProjectView({ project, onBack }: Props) {
                 className="row-main"
                 title={chat.title}
                 onClick={() => {
-                  void browser.tabs.create({ url: chatUrl(chat.id) });
+                  void browser.tabs.create({ url: chatUrl(chat.id, account?.email) });
                   window.close();
                 }}
               >
