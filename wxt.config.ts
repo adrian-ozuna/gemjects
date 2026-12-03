@@ -19,8 +19,17 @@ export default defineConfig({
     browser_specific_settings: {
       gecko: {
         id: 'gemjects@gemjects.dev',
+        // data_collection_permissions is only supported from Firefox 140.
+        strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },
+      gecko_android: {
+        strict_min_version: '142.0',
+      },
     },
+  },
+  // Keep the AMO source upload to what's needed to rebuild the extension.
+  zip: {
+    excludeSources: ['video/**', 'agents/**', 'docs/**'],
   },
 });

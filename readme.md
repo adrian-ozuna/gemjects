@@ -34,6 +34,18 @@ If the file comes from a different Google account than the one you're using, Gem
 
 Built with [WXT](https://wxt.dev) (Vite), React and TypeScript.
 
+## Building from source
+
+Requirements: [Node.js](https://nodejs.org/) 22 or newer and npm (it ships with Node). Tested with Node 26.8.1 and npm 11.19.0 on Linux (Fedora); any OS that runs Node should work. All other build tools (WXT, Vite, TypeScript) are installed by `npm ci` at the exact versions locked in `package-lock.json`.
+
+1. Unzip the source code and open a terminal in its folder.
+2. Run `npm ci` to install the dependencies.
+3. Run `npm run build`.
+
+The built extension is written to `.output/firefox-mv3/`. `npm run zip` builds it and packs it into `.output/gemjects-<version>-firefox.zip` (the file uploaded to addons.mozilla.org), along with `gemjects-<version>-sources.zip`.
+
+## Scripts
+
 ```sh
 npm install
 npm run dev      # opens Firefox with the extension loaded and auto-reload
