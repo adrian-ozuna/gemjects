@@ -20,9 +20,15 @@ On the gemini sidebar, hover over any chat and click on the three vertical dots 
 
 In the "Projects" section of the gemini sidebar, hover over a project and click on the three vertical dots that appear next to its name. Pick "Rename" to give it a new name (it can't be blank or the same as another project's name, regardless of capitalization), or "Delete" to remove it. Deleting asks for confirmation and only removes the project from Gemjects: the chats in it stay in your Gemini account.
 
+# Projects and Google accounts
+
+Projects belong to the Google account you use Gemini with, because a chat only opens in the account it was made in. If you use several accounts in the same browser, each one has its own projects. The popup shows the projects of the account in the Gemini tab you're on (or of the last one you used), with its email at the top.
+
 # Backing up and moving your projects
 
-In the extension popup, click on "Export" to download a `.json` file with all your projects and their chats. To bring them back (in this browser or another one), click on "Import": a tab opens where you pick the exported file. Importing only adds what you don't have yet: projects and chats are matched by their ID, and nothing you already have is changed or deleted. A chat that is already in one of your projects stays there. If an imported project has the same name as one of yours but is a different project, it is added as "Name (2)", "Name (3)" and so on.
+In the extension popup, click on "Export" to download a `.json` file with all your projects and their chats. The file also records which Google account they belong to (its email and Google's ID for it). To bring them back (in this browser or another one), click on "Import": a tab opens where you pick the exported file. Importing only adds what you don't have yet: projects and chats are matched by their ID, and nothing you already have is changed or deleted. A chat that is already in one of your projects stays there. If an imported project has the same name as one of yours but is a different project, it is added as "Name (2)", "Name (3)" and so on.
+
+If the file comes from a different Google account than the one you're using, Gemjects asks what to do: import it into the account it came from (it shows up when you use Gemini with that account), import only the projects without their chats into your current account, or cancel. Files exported by older versions don't record an account and are imported into the current one.
 
 # Development
 

@@ -14,3 +14,10 @@ export interface Project {
   createdAt: number;
   chats: ChatRef[];
 }
+
+/** The Google account signed in to Gemini. */
+export interface Account {
+  /** Google's numeric account ID: stable, unlike the email or the `/u/<n>/` index. */
+  id: string;
+  email: string;
+}

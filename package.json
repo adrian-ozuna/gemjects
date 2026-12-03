@@ -1,6 +1,6 @@
 {
   "name": "gemjects",
-  "description": "Projects for Gemini: organize your chats instead of having them scattered all over the place.",
+  "description": "Projects for Gemini: organize your chats in projects instead of having them scattered all over the place.",
   "private": true,
   "version": "0.1.0",
   "type": "module",

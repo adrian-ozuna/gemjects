@@ -1,17 +1,34 @@
-import { normalizeProjectName, projectNameError, updateProjects } from './storage';
-import type { ChatRef, Project } from './types';
+import { normalizeProjectName, projectNameError, updateProjectsOf } from './storage';
+import type { Account, ChatRef, Project } from './types';
 
-/** Export file format. Bump `version` if the shape of a project changes. */
+/**
+ * Export file format. Bump `version` if the shape changes.
+ * v1: no `account`. v2: adds the Google account the projects belong to.
+ */
 interface Backup {
   app: 'gemjects';
-  version: 1;
+  version: 2;
   exportedAt: number;
+  /** Null if exported before Gemjects knew the account. */
+  account: Account | null;
   projects: Project[];
 }
 
-export function serializeBackup(projects: Project[]): string {
-  const backup: Backup = { app: 'gemjects', version: 1, exportedAt: Date.now(), projects };
+export function serializeBackup(projects: Project[], account: Account | null): string {
+  const backup: Backup = {
+    app: 'gemjects',
+    version: 2,
+    exportedAt: Date.now(),
+    account: account && { id: account.id, email: account.email },
+    projects,
+  };
   return JSON.stringify(backup, null, 2);
+}
+
+export interface ParsedBackup {
+  /** Whose chats these are; null for v1 files and exports made without an account. */
+  account: Account | null;
+  projects: Project[];
 }
 
 /** `gemjects-YYYY-MM-DD.json`, in local time. */
@@ -25,11 +42,17 @@ const NOT_A_BACKUP = "This isn't a Gemjects export file";
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
+function parseAccount(v: unknown): Account | null {
+  if (!isObject(v) || typeof v.id !== 'string' || !/^\d+$/.test(v.id)) return null;
+  return { id: v.id, email: typeof v.email === 'string' ? v.email : '' };
+}
+
 /**
- * The projects in an export file. Malformed projects and chats are skipped and
- * missing optional fields get defaults; throws if the file isn't an export.
+ * The projects in an export file and the account they came from. Malformed
+ * projects and chats are skipped and missing optional fields get defaults;
+ * throws if the file isn't an export.
  */
-export function parseBackup(text: string): Project[] {
+export function parseBackup(text: string): ParsedBackup {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -62,8 +85,12 @@ export function parseBackup(text: string): Project[] {
       chats,
     });
   }
-  return projects;
+  return { account: parseAccount(data.account), projects };
 }
+
+/** The projects without their chats, for when the chats belong to another account. */
+export const withoutChats = (projects: Project[]): Project[] =>
+  projects.map((p) => ({ ...p, chats: [] }));
 
 export interface ImportResult {
   addedProjects: number;
@@ -117,10 +144,16 @@ export function mergeProjects(
   return { projects, addedProjects, addedChats };
 }
 
-/** Merges `incoming` into storage in one write; see `mergeProjects`. */
-export async function importProjects(incoming: Project[]): Promise<ImportResult> {
+/**
+ * Merges `incoming` into an account's projects in one write (null: the
+ * projects not tied to an account yet); see `mergeProjects`.
+ */
+export async function importProjects(
+  accountId: string | null,
+  incoming: Project[],
+): Promise<ImportResult> {
   let result: ImportResult = { addedProjects: 0, addedChats: 0 };
-  await updateProjects((all) => {
+  await updateProjectsOf(accountId, (all) => {
     const merged = mergeProjects(all, incoming);
     result = merged;
     return merged.projects;

@@ -248,3 +248,13 @@ button:focus-visible,
 .name-input.invalid:focus-visible {
   outline-color: var(--danger);
 }
+
+.account {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}

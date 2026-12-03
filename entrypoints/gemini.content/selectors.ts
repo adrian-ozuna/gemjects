@@ -23,6 +23,7 @@
  * the sidebar section is built by cloning real nodes instead of new markup.
  */
 import { getCurrentChatId } from '@/lib/gemini';
+import type { Account } from '@/lib/types';
 
 export const findSidebar = () => document.querySelector<HTMLElement>('bard-sidenav');
 
@@ -120,3 +121,46 @@ export function chatIdFromConversation(el: Element): string | null {
 /** Closes Gemini's open menu, the way clicking outside it would. */
 export const closeGeminiMenu = () =>
   document.querySelector<HTMLElement>(CHAT_MENU.backdrop)?.click();
+
+/**
+ * The signed-in Google account, or null if signed out or the page changed.
+ *
+ * Gemini's HTML has an inline `window.WIZ_global_data = {...}` script with
+ * the account's numeric ID under "S06Grb" and its email under "oPEP7c"
+ * (checked 2026-12-02). Content scripts can't see page variables, so the
+ * script's text is read instead. The account button's label, "Google
+ * Account: <name> (<email>)" in the page's language, backs up the email.
+ */
+export function getSignedInAccount(): Account | null {
+  // Switching accounts reloads the page, so one read is enough.
+  if (signedInAccount === undefined) signedInAccount = readSignedInAccount();
+  return signedInAccount;
+}
+let signedInAccount: Account | null | undefined;
+
+function readSignedInAccount(): Account | null {
+  for (const script of document.scripts) {
+    const text = script.textContent;
+    if (!text?.includes('WIZ_global_data')) continue;
+    const id = text.match(/"S06Grb":"(\d+)"/)?.[1];
+    if (!id) return null;
+    const email = jsonString(text.match(/"oPEP7c":"((?:[^"\\]|\\.)*)"/)?.[1]) ?? accountButtonEmail();
+    return { id, email: email ?? '' };
+  }
+  return null;
+}
+
+const jsonString = (raw: string | undefined) => {
+  if (raw === undefined) return null;
+  try {
+    return JSON.parse(`"${raw}"`) as string;
+  } catch {
+    return null;
+  }
+};
+
+const accountButtonEmail = () =>
+  document
+    .querySelector('a[href^="https://accounts.google.com/SignOutOptions"]')
+    ?.getAttribute('aria-label')
+    ?.match(/[^\s()]+@[^\s()]+/)?.[0] ?? null;

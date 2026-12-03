@@ -3,26 +3,48 @@ import type { ChatRef, Project } from './types';
 
 // Everything lives in browser.storage.local, which the popup and the Gemini
 // content script share. Nothing here ever touches the user's Gemini chats.
-const projectsItem = storage.defineItem<Project[]>('local:projects', {
-  fallback: [],
-});
+//
+// Projects are kept per Google account, since a chat only opens in the account
+// it belongs to. Projects made before the account was known (or by versions
+// that didn't track it) sit under the unscoped key until an account claims
+// them; see account.ts.
+export const UNSCOPED_PROJECTS_KEY = 'local:projects';
+export const projectsKey = (accountId: string | null) =>
+  accountId ? (`local:projects:${accountId}` as const) : UNSCOPED_PROJECTS_KEY;
+
+/**
+ * The account the functions below read and write. Set once, before anything
+ * reads projects: by the content script from the page, by the popup from the
+ * Gemini tab it was opened on.
+ */
+let activeAccountId: string | null = null;
+export const setActiveAccount = (accountId: string | null) => {
+  activeAccountId = accountId;
+};
 
 export const sidebarCollapsedItem = storage.defineItem<boolean>(
   'local:sidebarCollapsed',
   { fallback: false },
 );
 
-export const getProjects = () => projectsItem.getValue();
+export const getProjectsOf = async (accountId: string | null) =>
+  (await storage.getItem<Project[]>(projectsKey(accountId))) ?? [];
+
+export const getProjects = () => getProjectsOf(activeAccountId);
 
 export const watchProjects = (cb: (projects: Project[]) => void) =>
-  projectsItem.watch((value) => cb(value ?? []));
+  storage.watch<Project[]>(projectsKey(activeAccountId), (value) => cb(value ?? []));
 
-async function mutate(fn: (projects: Project[]) => Project[]) {
-  await projectsItem.setValue(fn(await projectsItem.getValue()));
+/** Replaces an account's projects with `fn` of the latest stored ones. */
+export async function updateProjectsOf(
+  accountId: string | null,
+  fn: (projects: Project[]) => Project[],
+) {
+  await storage.setItem(projectsKey(accountId), fn(await getProjectsOf(accountId)));
 }
 
-/** Replaces the projects with `fn` of the latest stored ones (used by import). */
-export const updateProjects = mutate;
+const mutate = (fn: (projects: Project[]) => Project[]) =>
+  updateProjectsOf(activeAccountId, fn);
 
 /** Project names are stored without leading or trailing spaces. */
 export const normalizeProjectName = (name: string) => name.trim();
